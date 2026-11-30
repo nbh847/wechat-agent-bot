@@ -47,7 +47,8 @@
 | QQQI 年度分红列表 | 今年 QQQI 分红、今年分红列表、QQQI 年度分红 | 仅 Win10：从本机账本列出券商流水或火球确认的分红记录；扣税后金额以人民币显示、费用单列，并注明已知的现金到账、再投资或部分再投资方式。再投资仍计入分红，不视为可用现金。经授权的估算须单列并注明假设，不冒充券商流水。规则见 [`AGENTS.md`](../AGENTS.md)，账本为 `runtime-data/skills-home/workspace/data/qqqi-tax.json`。 |
 | 待办与日程分流 | 记一下、帮我安排、有日期的待办、复制到 Google 日历 | 仅 Win10：普通行动待办写入 Dida365；一般有日期待办手动单向镜像到 Google Calendar，按全天或明确时间段复制，火球通过本对话告知改期时更新副本；银行卡／平台红包、返现、抽奖、优惠券等羊毛类提醒直接微信推送，不创建日历事件或镜像；滴答应用内直接编辑不会自动同步。当前 Dida365 日历账号列表为空，未发现自动同步。其他机器沿用工作区级待办队列，细则见 [`task-calendar-routing`](../.claude/skills/task-calendar-routing/SKILL.md) 与 [`AGENTS.md`](../AGENTS.md)。 |
 | Google 日历前一日提醒 | 提前一天提醒、日历事件提醒、日程微信通知 | 仅 Win10：`calendar-event-reminder` 每天 09:30（北京时间）汇总次日开始的有效 Google Calendar 事件并经 wechat-acp 投递微信；Windows Task Scheduler 已注册且状态 Ready，首次定时运行和微信实收待验证。 |
-| 每日打卡提醒 | 每日提醒、提醒清单 | `personal/daily-reminders.json`（仅 macOS）；数据项可启用／停用，细节见 [`README.md`](../README.md)。 |
+| 每日打卡提醒 | 每日提醒、提醒清单 | `personal/daily-reminders.json`（仅 macOS）；数据项可启用／停用并可设置结束日期自动停止，细节见 [`README.md`](../README.md)。 |
+| 微信 Bot 保活暗号 | 单独发送 `1`、Bot 保活暗号 | 双机通用约定：整条消息仅为 `1` 时，简短回复确认已识别即可；不调用工具、不运行保活操作。句子、引用或转发正文中的 `1` 不触发；规则见 [`AGENTS.md`](../AGENTS.md)。 |
 | 知识星球星主原文简报 | 知识星球简报、星主发言、原文转发、知识星球登录 | 仅 macOS，每天 12:00、18:00。成功时报告抓取条数和近 24 小时星主原文，无更新也通知。失败时报告脱敏原因，识别到登录页会提示重新登录。规则见 [`zsxq-raw-brief`](../personal/skills/zsxq-raw-brief/SKILL.md) 与 [定时任务说明](../scripts/cron-tasks/README.md)。 |
 
 ## 外部 MCP 能力
@@ -147,7 +148,7 @@ Win10 ACP 启动文件为 `scripts/wechat-acp/start-codex-daemon.ps1` 与 `scrip
 
 | 术语／别名 | 在本项目中的含义 | 首选入口 |
 |---|---|---|
-| `wechat-acp`、微信 Bot、微信 Agent | 微信通信、会话恢复和 Agent 进程的外部运行层。 | [`README.md`](../README.md)、[`docs/deployments/`](deployments/) |
+| `wechat-acp`、微信 Bot、微信 Agent、不回消息、任务卡住 | 微信通信、会话恢复和 Agent 进程的外部运行层；仅 macOS 本机补丁提供 15 分钟 ACP 操作超时、旧进程清理及排队消息恢复，启动和停止不再等待定时任务完成。 | [`README.md`](../README.md)、[`Codex 部署说明`](deployments/codex.md) |
 | ACP、Agent Client Protocol | `wechat-acp` 与 Claude／CodeBuddy／Codex 等 Agent 的连接协议。 | 对应 [`deployments/`](deployments/) 手册 |
 | OpenClaw、小龙虾、QClaw | 旧个人助手／技能来源；本项目逐步承接新功能，历史代码或数据不可据此视为当前服务。 | [`README.md`](../README.md)、[`ROADMAP.md`](../ROADMAP.md) |
 | Memex、入库、auto ingest | 项目规则中特指 Memex 知识库流程；自动、批量等词决定入库模式。 | [`AGENTS.md`](../AGENTS.md)；执行 SOP 需核对文档是否可用 |

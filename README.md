@@ -42,7 +42,7 @@ wechat-agent-bot/
 ├── ROADMAP.md         # 项目进度
 ├── goals/             # 本地临时执行目标（不进 Git，完成后经确认删除）
 ├── .tmp/              # 本次任务临时文件（不进 Git，按任务子目录清理）
-├── personal/          # 本机个人数据与私有 Skill 源码（不进 Git；各机器分别保存）
+├── personal/          # 本机个人数据与 Skill 源码（默认忽略；知识星球简报源码已跟踪）
 │   ├── skills/        # 项目本机 Skill 源码；按 Skill 标注机器归属
 │   │   ├── quota-usage/ # 全局额度 Skill 的历史本地副本，不作为当前入口
 │   │   └── zsxq-raw-brief/ # 知识星球原文简报 Skill，供定时任务调用
@@ -98,13 +98,13 @@ wechat-agent-bot/
 
 `personal/rice-review/`（仅 Win10）记录大米品种、包装重量、标价或成交价、换算后的每斤价格、评分和评价；图片上的货架标价与实际成交价分开保存。项目代码和数据不进 Git、不自动跨机同步；历史记录保留，删除前须明确授权。命令与字段见 `personal/rice-review/README.md`。
 
-`personal/skills/` 保存项目通过微信 Bot 使用的本机 Skill 源码，不进 Git、不自动跨机同步。运行时所需的 `.agents/skills/` 与 `.claude/skills/` 入口按 Skill 接入并链接回源码；各 Skill 的机器归属见本节和 `docs/project-index.md`。
+`personal/skills/` 保存项目通过微信 Bot 使用的本机 Skill 源码，默认由 Git 忽略。知识星球简报的源码与测试已纳入 Git，运行仍仅适用于 macOS。运行时所需的 `.agents/skills/` 与 `.claude/skills/` 入口按 Skill 接入并链接回源码；各 Skill 的机器归属见本节和 `docs/project-index.md`。
 
 `personal/skills/purchase-review/`（仅 Win10）统一处理已购物品的实付价格、数量和使用评价查询；使用家庭库存与物品评价数据，米类记录继续沿用 `personal/rice-review/`。Skill 源码不进 Git、不自动跨机同步；运行入口通过 `.agents/skills/purchase-review/` 和 `.claude/skills/purchase-review/` 链接回源码。需要下线时保留个人购买与评价数据，只移除 Skill 入口和源码须另行确认。
 
-`personal/daily-reminders.json`（仅 macOS）：每日打卡提醒的数据源，使用 `version` 和 `items` 字段；每项包含稳定 `id`、提醒文本 `title` 与布尔值 `enabled`。定时脚本每次运行时重新读取此文件，增删改提醒只需编辑 JSON，不用修改脚本或重载调度。该文件位于被 Git 忽略的 `personal/`，两台机器各自保存。
+`personal/daily-reminders.json`（仅 macOS）：每日打卡提醒的数据源，使用 `version` 和 `items` 字段；每项包含稳定 `id`、提醒文本 `title` 与布尔值 `enabled`，可选 `ends_on` 使用 `YYYY-MM-DD` 日期，包含当天，过期后自动停止提醒；不填写则持续提醒。定时脚本每次运行时重新读取此文件，增删改提醒只需编辑 JSON，不用修改脚本或重载调度。该文件位于被 Git 忽略的 `personal/`，两台机器各自保存。
 
-`personal/skills/zsxq-raw-brief/`（仅 macOS）：知识星球星主原文简报 Skill，包含 `SKILL.md` 和供 LaunchAgent 调用的脚本。每次运行通过 `wechat-acp inject` 尝试通知抓取结果。成功时报告抓取数量和筛选结果并附上近 24 小时星主原文，失败时报告脱敏原因，识别到登录页会提示重新登录。消息经 ACP Agent 转发，详见定时任务说明。该目录位于被 Git 忽略的 `personal/`，仅本机使用。
+`personal/skills/zsxq-raw-brief/`（仅 macOS）：知识星球星主原文简报 Skill，包含 `SKILL.md` 和供 LaunchAgent 调用的脚本。每次运行通过 `wechat-acp inject` 尝试通知抓取结果。成功时报告抓取数量和筛选结果并附上近 24 小时星主原文，失败时报告脱敏原因，识别到登录页会提示重新登录。消息经 ACP Agent 转发，详见定时任务说明。Git 跟踪该 Skill 的源码和测试，浏览器登录及运行数据保留在本机。
 
 ### 本地临时源码与运行数据（均不进 Git）
 
@@ -114,7 +114,7 @@ wechat-agent-bot/
 
 `runtime-data/skills-home/workspace/data/home-inventory.json` 与 `scripts/inventory.js`（仅 Win10）：本机家庭物品库存。可补货的消耗品和替换耗材使用现有 `tags` 字段标记「囤货」，通过 `stockpile` 命令集中查看数量与位置；原有品类保留，耐用物品不纳入。数据与脚本位于本机忽略目录，不进 Git。
 
-`/Users/mac/.codex/skills/quota-usage/`（仅 macOS）：智谱 GLM Coding Plan 与 Codex 共用的全局额度查询 Skill。手动查询及每天 09:00 的定时任务都调用其 `scripts/query.py`，按 `--glm`、`--codex` 或 `--all` 获取原文卡片；同一份接口数据使用相同校验与渲染逻辑，实际额度和时间戳会随用量及重置变化。`personal/skills/quota-usage/` 保留旧版本地副本，不作为查询入口。Codex 按 Skill 通过当前登录 CLI 的 `account/rateLimits/read` 查询账号额度桶，不直接读取凭据、不创建模型会话、不主动发起登录或注销；额度不表示 API 现金余额，也不冒充 `gpt-6-luna max` 独享额度。查询失败只返回脱敏错误，不使用历史数据。
+`/Users/mac/.codex/skills/quota-usage/`（仅 macOS）：智谱 GLM Coding Plan 与 Codex 共用的全局额度查询 Skill。手动查询及每天 09:00 的定时任务都调用其 `scripts/query.py`，按 `--glm`、`--codex` 或 `--all` 获取原文卡片；同一份接口数据使用相同校验与渲染逻辑，实际额度和时间戳会随用量及重置变化。若手动查询在受限沙箱中返回网络／运行权限错误，先申请宿主权限，再用同一入口和查询范围重跑一次；仍失败时只返回脱敏错误，不使用历史数据。`personal/skills/quota-usage/` 保留旧版本地副本，不作为查询入口。Codex 按 Skill 通过当前登录 CLI 的 `account/rateLimits/read` 查询账号额度桶，不直接读取凭据、不创建模型会话、不主动发起登录或注销；额度不表示 API 现金余额，也不冒充 `gpt-6-luna max` 独享额度。
 
 `personal/skills/task-calendar-routing/`（仅 Win10）：滴答清单与 Google Calendar 的任务／日程分流 Skill 源码；一般有日期 Dida365 待办手动单向镜像到 Google Calendar；银行卡／平台红包、返现、抽奖、优惠券等羊毛类提醒直接微信推送，不创建日历事件或镜像；`.agents/skills/task-calendar-routing` 和 `.claude/skills/task-calendar-routing` 作为本机 Agent 入口链接到同一源码，不进 Git，也不自动同步到 macOS。分流口径见对应 Skill 和项目索引。
 
@@ -125,6 +125,8 @@ wechat-agent-bot/
 `runtime-data/claude-acp/`（仅 macOS）：新 Mac 部署使用的固定版本 Claude ACP 适配器及项目内依赖，不依赖运行时下载。与 vendor 构建一起保留，删除前需明确授权；不保存登录凭据。
 
 `runtime-data/vendor/wechat-acp/`：基于官方固定提交的 `wechat-acp` 源码工作副本，包含“发送失败假成功”的本地根因修复并先在 macOS 验证。项目直接运行使用这个固定构建，不修改 `/Users/mac/node_modules/wechat-acp`，也不以 `npx ...@latest` 作为修复后生产入口。复制到本目录后按 `runtime-data/` 清理规则处理；如需删除必须先经火球单独批准。
+
+本地会话恢复补丁（仅 macOS）：单次 ACP 回合准备或模型响应等待最多 15 分钟；超时后确认旧 Agent 进程树清理成功，再为尚未执行的排队消息创建新会话。超时任务不会自动重跑，迟到回复会被拦截；清理失败时拒绝启动替代进程并提示恢复失败。启动时后台处理注入任务，停止时并行停止注入与会话，避免定时任务阻塞微信轮询或退出。补丁及回归测试保存在上述被忽略的本机源码目录，构建指纹由启动入口校验；不代表 Win10 已同步。异常处理与验证入口见 [Codex 部署说明](docs/deployments/codex.md) 。
 
 `runtime-data/send-audit/`：微信消息发送尝试的脱敏 JSONL 审计，仅本机保留，`.gitignore` 忽略，不在 Git 跟踪。2026-10-02 新 Mac 实现记录时间、耗时、`client_id`、`ret`、成功／失败与具名错误类型；不包含消息正文、token、用户 ID、`context_token`、headers 或请求/响应体。该实现不包含旧 Mac 审计的尝试序号和 HTTP 状态字段，不代表历史完整补丁已恢复。首次实现不追加日志轮转，先观察真实增长量，再决定是否需要清理机制。删除审计文件或目录必须经火球单独批准。
 

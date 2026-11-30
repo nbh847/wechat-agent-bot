@@ -1,0 +1,4 @@
+interface:
+  display_name: "知识星球原文简报"
+  short_description: "抓取星主近 24 小时帖子并原文转发，不做摘要"
+  default_prompt: "Use $zsxq-raw-brief to forward recent Knowledge Planet owner posts verbatim."

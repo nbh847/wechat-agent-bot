@@ -27,6 +27,10 @@ bash /Users/mac/workspace/wechat-agent-bot/scripts/wechat-acp/start-codex-daemon
 
 入口先核对既有微信修复构建指纹、Codex 适配器与配置指纹、单实例和微信登录文件存在性，再启动后台 daemon；保留 `--hide-thoughts`，不注册开机自启。配置位于 `/Users/mac/workspace/wechat-agent-bot/scripts/wechat-acp/codex-config.json`，本地指纹位于同目录 `codex-manifest.json`。这些文件受项目忽略规则保护，不进入 Git。
 
+本地防卡死补丁（仅 macOS，2026-11-26）：回合准备与模型响应等待分别有 15 分钟上限。超时后停止旧 Agent 并确认清理，再继续尚未执行的排队消息；不自动重跑超时任务，避免重复副作用。清理失败时阻止替代会话并报告失败。启动时注入任务不再阻塞微信轮询；停止时注入监控和会话管理同时退出，避免相互等待。发送审计仍是发送结果依据，任务进入 `done` 不等于微信实收，历史 `ret=-2` 的业务原因尚未确认。
+
+本地回归在 `runtime-data/vendor/wechat-acp/` 执行 `npm test`，构建用 `npm run build`；超时恢复和启动／停止的专项入口是 `tests/session-reset.test.ts` 与 `tests/injection-lifecycle.test.ts`，均使用测试夹具，不发送微信。变更本机源码并构建、验证后，同步 `scripts/wechat-acp/build-manifest.json` 中受影响文件的指纹，保留上游固定提交和原有配置指纹检查。当前新会话不会恢复已中断任务；重启前仅在旧进程退出后核对 `inject/processing` 与 `failed`，已执行但中断的任务须保留失败证据，不盲目重放。回退时使用本轮保存的修改前源码和指纹重新构建，先停止新实例、核验单实例，再走固定启动入口；不回滚登录或用户数据。
+
 日常只读状态查询：
 
 ```bash
