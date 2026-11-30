@@ -48,6 +48,7 @@
 | 待办与日程分流 | 记一下、帮我安排、有日期的待办、复制到 Google 日历 | 仅 Win10：普通行动待办写入 Dida365；一般有日期待办手动单向镜像到 Google Calendar，按全天或明确时间段复制，火球通过本对话告知改期时更新副本；银行卡／平台红包、返现、抽奖、优惠券等羊毛类提醒直接微信推送，不创建日历事件或镜像；滴答应用内直接编辑不会自动同步。当前 Dida365 日历账号列表为空，未发现自动同步。其他机器沿用工作区级待办队列，细则见 [`task-calendar-routing`](../.claude/skills/task-calendar-routing/SKILL.md) 与 [`AGENTS.md`](../AGENTS.md)。 |
 | Google 日历前一日提醒 | 提前一天提醒、日历事件提醒、日程微信通知 | 仅 Win10：`calendar-event-reminder` 每天 09:30（北京时间）汇总次日开始的有效 Google Calendar 事件并经 wechat-acp 投递微信；Windows Task Scheduler 已注册且状态 Ready，首次定时运行和微信实收待验证。 |
 | 每日打卡提醒 | 每日提醒、提醒清单 | `personal/daily-reminders.json`（仅 macOS）；数据项可启用／停用，细节见 [`README.md`](../README.md)。 |
+| 知识星球星主原文简报 | 知识星球简报、星主发言、原文转发、知识星球登录 | 仅 macOS，每天 12:00、18:00。成功时报告抓取条数和近 24 小时星主原文，无更新也通知。失败时报告脱敏原因，识别到登录页会提示重新登录。规则见 [`zsxq-raw-brief`](../personal/skills/zsxq-raw-brief/SKILL.md) 与 [定时任务说明](../scripts/cron-tasks/README.md)。 |
 
 ## 外部 MCP 能力
 

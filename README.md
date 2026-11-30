@@ -104,7 +104,7 @@ wechat-agent-bot/
 
 `personal/daily-reminders.json`（仅 macOS）：每日打卡提醒的数据源，使用 `version` 和 `items` 字段；每项包含稳定 `id`、提醒文本 `title` 与布尔值 `enabled`。定时脚本每次运行时重新读取此文件，增删改提醒只需编辑 JSON，不用修改脚本或重载调度。该文件位于被 Git 忽略的 `personal/`，两台机器各自保存。
 
-`personal/skills/zsxq-raw-brief/`（仅 macOS）：知识星球星主原文简报 Skill，包含 `SKILL.md` 和供 LaunchAgent 调用的脚本；脚本使用全局 `web-crawler` Skill 抓取并筛选近 24 小时星主帖子，保留原文，不做 AI 摘要。通过现有 `wechat-acp inject` 投递时，内容仍会经过 ACP Agent 转发；投递链路详见定时任务说明。该目录位于被 Git 忽略的 `personal/`，仅本机使用。
+`personal/skills/zsxq-raw-brief/`（仅 macOS）：知识星球星主原文简报 Skill，包含 `SKILL.md` 和供 LaunchAgent 调用的脚本。每次运行通过 `wechat-acp inject` 尝试通知抓取结果。成功时报告抓取数量和筛选结果并附上近 24 小时星主原文，失败时报告脱敏原因，识别到登录页会提示重新登录。消息经 ACP Agent 转发，详见定时任务说明。该目录位于被 Git 忽略的 `personal/`，仅本机使用。
 
 ### 本地临时源码与运行数据（均不进 Git）
 
