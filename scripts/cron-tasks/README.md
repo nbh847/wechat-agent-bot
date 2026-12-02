@@ -11,7 +11,7 @@
 | 星球原文简报（仅 macOS） | 每天 12:00、18:00 | LaunchAgent 已加载至 `gui/501`。本地 `zsxq-raw-brief` Skill 为成功和失败生成结果通知 |
 | 每日打卡提醒（仅 macOS） | 每天 06:00 | LaunchAgent 已加载；调度时间已调整为 06:00 |
 | AI 日报 | 每天 08:30 | plist 时间表重建；旧 Skill／来源与格式缺失，未加载 |
-| 智谱与 Codex 用量 | 每天 09:00 | 已加载；同一轮各查询一次，按智谱、Codex 顺序合并推送 |
+| Codex 用量 | 每天 09:00 | 已加载；只查询并推送 Codex 额度卡片 |
 | Bot 受控重启 | 每周二 04:00 | 脚本重建并通过身份校验测试；按散帅要求暂缓，未加载 |
 
 `launchd/` 是 plist 源目录，运行副本安装到 `/Users/mac/Library/LaunchAgents/`。Git 跟踪星球简报的 plist 源文件，其他定时任务源文件默认由项目 `.gitignore` 忽略。未恢复数据源的任务只有时间表，不存在执行脚本，禁止加载；不得用占位消息代替真实产物。
@@ -47,9 +47,9 @@ LaunchAgent `com.sanshuai.wechat-agent-bot.zsxq-brief` 使用北京时间每天 
 
 当前清单包含「完成拼多多点亮任务」和限期使用建行云闪付首绑礼的提醒。首次启用时，将源 plist 复制到 `/Users/mac/Library/LaunchAgents/` 后运行 `launchctl bootstrap "gui/$(id -u)" /Users/mac/Library/LaunchAgents/com.sanshuai.wechat-agent-bot.daily-checkin.plist`；验证使用 `launchctl print "gui/$(id -u)/com.sanshuai.wechat-agent-bot.daily-checkin"`。`RunAtLoad` 为关闭，启用时不会立即发送。停用服务使用 `launchctl bootout "gui/$(id -u)" /Users/mac/Library/LaunchAgents/com.sanshuai.wechat-agent-bot.daily-checkin.plist`；保留源文件和数据。入队成功不等同于微信已送达，iLink 无人值守发送仍受最近一次入站上下文限制。
 
-## 智谱与 Codex 额度查询
+## Codex 额度查询
 
-本机手动录入入口：`scripts/cron-tasks/setup-glm-credentials.command`，在 Terminal 中隐藏输入 Key；保存到 `runtime-data/cron/glm-credentials.json`（600），已有配置不覆盖。国内站个人套餐为默认目标；团队套餐不支持。
+智谱额度配置入口、旧凭据与卡片模板仅作为历史记录保留；本项目所有额度查询均不读取或修改这些配置。
 
 只查询、不推送：
 
@@ -63,14 +63,12 @@ bash /Users/mac/workspace/wechat-agent-bot/scripts/cron-tasks/run-glm-usage.sh -
 bash /Users/mac/workspace/wechat-agent-bot/scripts/cron-tasks/run-glm-usage.sh
 ```
 
-每天 09:00 的现有 LaunchAgent 与手动查询都调用全局 `/Users/mac/.codex/skills/quota-usage/scripts/query.py`：定时任务使用 `--all`，手动按范围使用 `--glm`、`--codex` 或 `--all`。每日任务将两张原文卡片按智谱、Codex 顺序合并后只注入一条微信消息。任一查询失败、输出格式无效或查询超时都不注入，日志只记录脱敏错误，不重试；注入命令最多等待 60 秒，超时后队列状态记为未知且不重试，避免重复卡片。手动运行 `--query-only` 仍只查询并输出智谱卡片；默认运行用于每日双额度推送。Codex 使用全局 Skill 通过当前登录 CLI 的 `account/rateLimits/read` 查询，不创建模型会话或读取凭据文件。
+每天 09:00 的现有 LaunchAgent 与 `--query-only` 手动查询都调用全局 `/Users/mac/.codex/skills/quota-usage/scripts/query.py`：均只使用 `--codex` 并校验 Codex 卡片；手动查询将卡片输出到终端，每日任务将卡片注入一条微信消息。本项目不得调用 `--glm` 或 `--all`。查询失败、输出格式无效或查询超时都不注入，日志只记录脱敏错误，不重试；注入命令最多等待 60 秒，超时后队列状态记为未知且不重试，避免重复卡片。手动运行 `--query-only` 也只查询并输出 Codex 卡片；默认运行用于每日 Codex 额度推送。Codex 使用全局 Skill 通过当前登录 CLI 的 `account/rateLimits/read` 查询，不创建模型会话或读取凭据文件。
 
-用户手动查询时，成功只回复本次结果卡片，只有查询报错时才回复脱敏错误；不发送查询进度、执行过程或额外说明。每日任务成功时只推送两张额度卡片；失败时不推送部分结果或旧卡片，当前包装脚本只在本机日志记录脱敏错误，不向微信注入错误消息。手动与定时路径必须复用同一个 Skill 入口；底层实时额度会随服务端用量变化，但相同输入范围使用相同查询实现和格式。
+用户手动查询额度时，成功只回复本次 Codex 卡片，只有查询报错时才回复脱敏错误；不发送查询进度、执行过程或额外说明。每日任务成功时只推送一张 Codex 额度卡片；失败时不推送卡片或旧数据，当前包装脚本只在本机日志记录脱敏错误，不向微信注入错误消息。手动与定时路径必须复用同一个 Skill 入口；底层实时额度会随服务端用量变化，但相同输入范围使用相同查询实现和格式。
 
-智谱 API Key 保持在 `runtime-data/cron/glm-credentials.json`（权限 600），由既有脚本读取；Codex 认证由项目 Codex CLI 管理。查询卡片与手动 GLM 查询共用 [智谱固定模板](/Users/mac/workspace/wechat-agent-bot/docs/deployments/glm-usage-template.md)。每日任务仍为北京时间 09:00，现有 LaunchAgent 无需重载；修改后的包装脚本会在下一次运行时生效。入队不等同于微信实收。
+Codex 认证由项目 Codex CLI 管理；本项目额度查询不会读取历史智谱配置或调用智谱接口。每日任务仍为北京时间 09:00，现有 LaunchAgent 无需重载；修改后的包装脚本会在下一次运行时生效。入队不等同于微信实收。
 
-2026-10-02 本机凭据与智谱真实只读查询已验证；此前一次人工触发的发送审计为成功。两额度合并包装尚未到下一次自然调度，首次合并查询与微信实收待观察。
-
-智谱手动查询与推送模板变更仅按散帅明确要求执行；不需要重新加载 LaunchAgent。
+历史记录：2026-10-02 与 11 月 12 日曾验证智谱及双额度查询；自 2026-12-02 起，本项目每日和手动额度查询均只查询 Codex。
 
 2026-10-02 21:11：散帅取消热点新闻每日 07:00 任务，源 plist 已删除，任务未加载且无运行副本，不再列入恢复计划。

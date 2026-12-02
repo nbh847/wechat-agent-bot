@@ -114,7 +114,7 @@ wechat-agent-bot/
 
 `runtime-data/skills-home/workspace/data/home-inventory.json` 与 `scripts/inventory.js`（仅 Win10）：本机家庭物品库存。可补货的消耗品和替换耗材使用现有 `tags` 字段标记「囤货」，通过 `stockpile` 命令集中查看数量与位置；原有品类保留，耐用物品不纳入。数据与脚本位于本机忽略目录，不进 Git。
 
-`/Users/mac/.codex/skills/quota-usage/`（仅 macOS）：智谱 GLM Coding Plan 与 Codex 共用的全局额度查询 Skill。手动查询及每天 09:00 的定时任务都调用其 `scripts/query.py`，按 `--glm`、`--codex` 或 `--all` 获取原文卡片；同一份接口数据使用相同校验与渲染逻辑，实际额度和时间戳会随用量及重置变化。若手动查询在受限沙箱中返回网络／运行权限错误，先申请宿主权限，再用同一入口和查询范围重跑一次；仍失败时只返回脱敏错误，不使用历史数据。`personal/skills/quota-usage/` 保留旧版本地副本，不作为查询入口。Codex 按 Skill 通过当前登录 CLI 的 `account/rateLimits/read` 查询账号额度桶，不直接读取凭据、不创建模型会话、不主动发起登录或注销；额度不表示 API 现金余额，也不冒充 `gpt-6-luna max` 独享额度。
+`/Users/mac/.codex/skills/quota-usage/`（仅 macOS）：本项目所有额度查询都调用全局 Skill 的 `scripts/query.py --codex`，只返回 Codex 当前账号额度；泛称「查询额度」和 Codex 额度请求都按此处理。不得调用 `--glm` 或 `--all`；若用户点名智谱额度，说明本项目已停用该查询，不调用智谱接口。若 Codex 查询在受限沙箱中返回网络／运行权限错误，先申请宿主权限，再用同一入口重跑一次；仍失败时只返回脱敏错误，不使用旧数据。`personal/skills/quota-usage/` 保留旧版本地副本，不作为查询入口。Codex 通过当前登录 CLI 的 `account/rateLimits/read` 查询账号额度桶，不直接读取凭据、不创建模型会话、不主动发起登录或注销；额度不表示 API 现金余额，也不冒充 `gpt-6-luna max` 独享额度。
 
 `personal/skills/task-calendar-routing/`（仅 Win10）：滴答清单与 Google Calendar 的任务／日程分流 Skill 源码；一般有日期 Dida365 待办手动单向镜像到 Google Calendar；银行卡／平台红包、返现、抽奖、优惠券等羊毛类提醒直接微信推送，不创建日历事件或镜像；`.agents/skills/task-calendar-routing` 和 `.claude/skills/task-calendar-routing` 作为本机 Agent 入口链接到同一源码，不进 Git，也不自动同步到 macOS。分流口径见对应 Skill 和项目索引。
 
@@ -144,11 +144,11 @@ wechat-agent-bot/
 
 星球简报定时任务（仅 macOS）调用 `personal/skills/zsxq-raw-brief/` 中的 Skill 脚本；该脚本通过全局 `/Users/mac/.codex/skills/web-crawler/SKILL.md` 的知识星球 `feed` handler 抓取，并用 CDP 访问已登录的独立浏览器配置；任务细节见 `scripts/cron-tasks/README.md`。
 
-`runtime-data/cron/glm-credentials.json`（仅 macOS）：智谱只读查询专用配置，权限为 `600`，不进 Git；不得复制到 plist 或日志。`scripts/cron-tasks/setup-glm-credentials.command` 提供隐藏输入的本机录入入口，不改变 Claude Code 的认证配置。全局额度 Skill 在环境变量和用户标准配置均未指定时，可将此文件作为本项目的 macOS 回退配置；所有手动查询与定时任务均调用全局 Skill 入口。
+`runtime-data/cron/glm-credentials.json`（仅 macOS）：历史智谱查询专用配置与录入入口；本项目当前所有额度查询都不读取此配置，也不调用智谱接口。配置文件和脚本均保留在本机，不纳入 Git。
 
-智谱额度手动查询、定时推送与转发统一使用 [固定卡片模板](/Users/mac/workspace/wechat-agent-bot/docs/deployments/glm-usage-template.md) ，不由 Agent 临时改版。
+`docs/deployments/glm-usage-template.md` 是历史智谱卡片模板，保留作旧记录，不作为本项目额度查询入口。
 
-手动查询成功时只返回本次智谱或 Codex 额度卡片；只有查询报错时才返回脱敏错误，不输出执行过程或进度。每日 09:00 任务成功时只推送两张卡片；任一查询失败则不推送部分结果或旧卡片，当前包装脚本仅记录脱敏错误日志。
+本项目手动额度查询成功时只返回本次 Codex 卡片；只有查询报错时才返回脱敏错误，不输出执行过程或进度。每天 09:00 任务成功时只推送 Codex 卡片；查询失败、输出无效或超时均不推送卡片，当前包装脚本仅记录脱敏错误日志。
 
 ## Agent 入口
 

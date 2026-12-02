@@ -30,7 +30,7 @@
 |---|---|---|
 | 项目规则 | [`AGENTS.md`](../AGENTS.md) | Agent 行为、安全、Skill 优先、Memex 和个人清单规则。 |
 | 项目进度 | [`ROADMAP.md`](../ROADMAP.md) | 当前阶段、完成项、待办、阻塞和验证历史；机器归属不可互相推定。 |
-| Agent 部署 | [`docs/deployments/`](deployments/) | Claude、CodeBuddy、Codex 的 macOS／Win10 操作入口；智谱卡片模板另见 [`glm-usage-template.md`](deployments/glm-usage-template.md)。 |
+| Agent 部署 | [`docs/deployments/`](deployments/) | Claude、CodeBuddy、Codex 的 macOS／Win10 操作入口；历史智谱卡片模板保留在 `deployments/glm-usage-template.md`，不作为当前查询入口。 |
 | 本机 Skill | `.claude/skills/<skill>/SKILL.md` | 当前 Win10 工作区可见的自然语言入口、工作流和数据规则；该目录被 Git 忽略，跨机是否同步需各机确认。 |
 | 本机任务脚本 | `scripts/cron-tasks/windows/` | Win10 计划任务入口及提示词；`scripts/` 被 Git 忽略，脚本存在不等于任务已注册或运行。 |
 | 本机运行数据 | `runtime-data/` | Codex ACP 依赖、旧 QClaw 归档和本机 Skills 运行数据；目录被 Git 忽略，不在本索引展开私人记录。 |
@@ -125,8 +125,7 @@
 
 ### 文档中记录、但不计入上述 36 个项目 Skill 的功能
 
-- 智谱 GLM Coding Plan 额度查询与卡片：[`glm-usage-template.md`](deployments/glm-usage-template.md)；查询 Skill 和定时任务按项目文档仅 macOS 已验证，Win10 状态见路线图。
-- 智谱与 Codex 剩余额度查询：全局 `quota-usage`（仅 macOS），规则与入口见 [`AGENTS.md`](../AGENTS.md) 和 [`README.md`](../README.md)；Win10 未适配。
+- 额度查询：全局 `quota-usage`（仅 macOS），本项目所有查询只调用 `--codex`；泛称额度和 Codex 额度均查 Codex，智谱额度查询已停用。规则与入口见 [`AGENTS.md`](../AGENTS.md) 和 [`README.md`](../README.md)；Win10 未适配。
 - 大号记录：Win10 项目任务辅助文件包括 `scripts/cron-tasks/windows/poop-timer`、`poop-weekly`、`poop-monthly`；调用的 `poop-log` Skill 在 Win10 用户目录 `%USERPROFILE%\.claude\skills\poop-log\SKILL.md`，不属于仓库 Skill 清单。关键词：拉了、大号、上大号、大号周报、大号月报。报告本人已实际排便时（包括同时咨询腹泻等原因）应先记录本次；单纯讨论或请求周／月报不新增记录。数据文件位于 `runtime-data/skills-home/workspace/data/poop-log.json`，不复制具体记录，也不推断形状类型。
 
 ## Win10 本机定时任务目录
@@ -173,7 +172,7 @@ Win10 ACP 启动文件为 `scripts/wechat-acp/start-codex-daemon.ps1` 与 `scrip
 | Agent 规则、确认要求、Memex、清单触发 | [`AGENTS.md`](../AGENTS.md) |
 | 当前进度、机器差异、已完成和待验证事项 | [`ROADMAP.md`](../ROADMAP.md) |
 | Claude／CodeBuddy／Codex ACP 启动与故障处理 | [`docs/deployments/`](deployments/) |
-| 智谱额度固定卡片 | [`glm-usage-template.md`](deployments/glm-usage-template.md) |
+| 历史智谱卡片模板（已停用） | [`glm-usage-template.md`](deployments/glm-usage-template.md) |
 | 单项功能的实际触发、口径和执行方式 | `.claude/skills/<skill>/SKILL.md` |
 | Win10 定时任务与注册入口 | `scripts/cron-tasks/windows/`（仅 Win10、本机文件） |
 | Win10 Codex ACP 启动配置 | `scripts/wechat-acp/`、`runtime-data/codex-acp/`（仅 Win10 运行副本） |
